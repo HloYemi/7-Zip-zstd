@@ -891,26 +891,11 @@ Z7_COMWF_B CZipContextMenu::QueryContextMenu(HMENU hMenu, UINT indexMenu,
 
     ODS("### CreateArchiveName START")
     UString arcName_base;
-    UString arcName;
-
-    // ================= 修复开始 =================
-    // 如果只选中了 1 个项目，且它是一个文件夹，直接使用该文件夹的名字！
-    if (fileNames->Size() == 1 && fi0.IsDir())
-    {
-        arcName = fs2us(fi0.Name); // 获取文件夹纯名称
-        arcName_base = arcName;
-    }
-    else
-    {
-        // 否则保持原有逻辑（多选或单选文件）
-        arcName = CreateArchiveName(
-            *fileNames,
-            false, // isHash
-            fileNames->Size() == 1 ? &fi0 : NULL,
-            arcName_base);
-    }
-    // ================= 修复结束 =================
-
+    const UString arcName = CreateArchiveName(
+        *fileNames,
+        false, // isHash
+        fileNames->Size() == 1 ? &fi0 : NULL,
+        arcName_base);
     ODS("### CreateArchiveName END")
     UString arcName_Show = arcName;
     if (needReduce)
@@ -1357,11 +1342,7 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
             cmdID == kCompress ||
             cmdID == kCompressEmail;
         const bool addExtension = showDialog;
-          
-          // 临时调试弹窗：加在这里（紧挨着 CompressFiles 上面）
-        ShowErrorMessage(NULL, L"Folder: " + cmi.Folder + L"\nArcName: " + arcName);
         CompressFiles(cmi.Folder,
-            
             arcName, cmi.ArcType,
             addExtension,
             _fileNames, email, showDialog,
