@@ -1357,7 +1357,11 @@ HRESULT CZipContextMenu::InvokeCommandCommon(const CCommandMapItem &cmi)
             cmdID == kCompress ||
             cmdID == kCompressEmail;
         const bool addExtension = showDialog;
+          
+          // 临时调试弹窗：加在这里（紧挨着 CompressFiles 上面）
+        ShowErrorMessage(NULL, L"Folder: " + cmi.Folder + L"\nArcName: " + arcName);
         CompressFiles(cmi.Folder,
+            
             arcName, cmi.ArcType,
             addExtension,
             _fileNames, email, showDialog,
