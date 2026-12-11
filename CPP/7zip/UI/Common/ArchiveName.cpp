@@ -93,16 +93,6 @@ UString CreateArchiveName(
   if (fi)
   {
     name = fs2us(fi->Name);
-    
-    // ================= 补丁开始 =================
-    // 防御性修复：确保拿到的名字里绝对不包含任何路径分隔符
-    int slashPos = name.ReverseFind_PathSepar();
-    if (slashPos >= 0 && slashPos < (int)name.Len() - 1)
-    {
-      name = name.Ptr(slashPos + 1); // 强行截取最后一个分隔符后面的纯名字
-    }
-    // ================= 补丁结束 =================
-
     if (!fi->IsDir() && !keepName)
     {
       const int dotPos = name.Find(L'.');
@@ -110,13 +100,7 @@ UString CreateArchiveName(
         name.DeleteFrom((unsigned)dotPos);
     }
   }
-  
   name = Get_Correct_FsFile_Name(name);
-  
-  // 为了进一步防止异常，清理前后的空白和末尾的分隔符
-  name.Trim();
-  while (!name.IsEmpty() && IsPathSepar(name.Back()))
-    name.DeleteBack();
 
   CRecordVector<UInt32> ids;
   bool simple_IsAllowed = true;
