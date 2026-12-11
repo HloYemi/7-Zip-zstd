@@ -1,4 +1,4 @@
-name: Build binaries (Dev - Win x64)
+name: Build binaries (Dev - Win x64 Installer)
 
 on:
   workflow_dispatch:
@@ -93,9 +93,44 @@ jobs:
           set Z7_PATH=%OUTDIR%\7z.exe
           tclsh tests\7z-test.tcl -verbose tsem
 
-      - name: Upload Dev Artifact
+      - name: Package x64 Installer
+        shell: cmd
+        run: |
+          set COPYCMD=/Y /B
+          set COPTS=-m0=lzma -mx9 -ms=on -mf=bcj2
+          set URL=https://github.com/ip7z/7zip/releases/download/26.06/7z2606.exe
+          set SZIP="C:\Program Files\7-Zip\7z.exe"
+
+          set BIN=%cd%\build\bin-x64
+          set ARCH=x64
+          if "${{ matrix.darkmode }}" == "" (
+            set BIN=%cd%\build\bin-x64-ndm
+            set ARCH=x64-ndm
+          )
+
+          mkdir release_out\skel
+          cd release_out\skel
+          curl %URL% -L -o 7-Zip.exe
+          IF %errorlevel% NEQ 0 EXIT 1
+          %SZIP% x 7-Zip.exe
+          IF %errorlevel% NEQ 0 EXIT 1
+          del 7-Zip.exe *.exe *.dll *.sfx
+
+          FOR %%f IN (7z.dll 7z.exe 7z.sfx 7za.dll 7za.exe 7zCon.sfx 7zFM.exe 7zG.exe 7-zip.dll 7zxa.dll Uninstall.exe) DO (
+            copy "%BIN%\%%f" %%f
+            IF %errorlevel% NEQ 0 EXIT 1
+          )
+
+          %SZIP% a ..\%ARCH%.7z %COPTS%
+          IF %errorlevel% NEQ 0 EXIT 1
+          cd ..
+          copy /B "%BIN%\Install.exe" + %ARCH%.7z 7z-zstd-%ARCH%.exe
+          IF %errorlevel% NEQ 0 EXIT 1
+          del %ARCH%.7z
+
+      - name: Upload Installer Artifact
         uses: actions/upload-artifact@v6
         with:
-          name: dev-win-${{ matrix.arch }}-${{ matrix.darkmode }}
-          path: ${{ github.workspace }}\build\bin-${{ matrix.platform }}*\**\*
+          name: 7z-zstd-x64-dev-installer
+          path: ${{ github.workspace }}\release_out\7z-zstd-*.exe
           retention-days: 3
