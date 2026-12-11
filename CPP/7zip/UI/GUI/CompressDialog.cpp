@@ -622,6 +622,8 @@ bool CCompressDialog::OnInit()
   }
 
   CheckButton(IDX_COMPRESS_SFX, Info.SFXMode);
+// 临时调试：加在这里（紧挨着 SetArcPathFields 上面）
+  MessageBoxW(*this, Info.ArcPath, L"Debug Info.ArcPath", MB_OK);
 
   {
     UString fileName;
